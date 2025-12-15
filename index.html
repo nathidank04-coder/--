@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Birthday Surprise 🎂</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Quicksand', sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #ffd6e8, #e0f0ff);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .screen {
+      display: none;
+      text-align: center;
+      background: white;
+      padding: 30px 20px;
+      border-radius: 24px;
+      width: 90%;
+      max-width: 380px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      animation: fade 0.6s ease;
+    }
+    .screen.active { display: block; }
+    h1, h2 { margin-bottom: 16px; }
+    p { font-size: 15px; line-height: 1.5; }
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 999px;
+      background: #ff7eb9;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { transform: scale(1.05); }
+
+    /* keypad */
+    .display {
+      font-size: 24px;
+      letter-spacing: 6px;
+      margin: 15px 0;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .keypad button { padding: 14px; font-size: 18px; }
+
+    /* NO button */
+    .no {
+      position: absolute;
+      background: #bbb;
+    }
+
+    /* candles */
+    .cake { font-size: 80px; }
+    .candles {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .flame {
+      width: 18px;
+      height: 30px;
+      background: orange;
+      border-radius: 50% 50% 50% 50%;
+      cursor: pointer;
+      animation: flicker 0.4s infinite alternate;
+    }
+    .off { background: #ccc; animation: none; }
+
+    @keyframes flicker {
+      from { transform: scale(1); }
+      to { transform: scale(1.15); }
+    }
+    @keyframes fade {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Screen 1 -->
+<div class="screen active" id="s1">
+  <h2>Whose birthday is it today? 🎉</h2>
+  <p>I made this just for you!<br>Play a little game to unlock your surprises 💖</p>
+  <button onclick="next(2)">Start Game</button>
+</div>
+
+<!-- Screen 2 -->
+<div class="screen" id="s2">
+  <h2>Enter the birthday 🎂</h2>
+  <div class="display" id="code">____</div>
+  <div class="keypad">
+    <button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button>
+    <button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button>
+    <button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button>
+    <button onclick="back()">←</button><button onclick="press('0')">0</button><button onclick="clearAll()">C</button>
+  </div>
+</div>
+
+<!-- Screen 3 -->
+<div class="screen" id="s3" style="position:relative;">
+  <h2>Do you love me? 💕</h2>
+  <button onclick="next(4)">YES</button>
+  <button class="no" id="noBtn">NO</button>
+</div>
+
+<!-- Screen 4 -->
+<div class="screen" id="s4">
+  <h2>Make a wish ✨</h2>
+  <div class="cake">🎂</div>
+  <div class="candles" id="candles"></div>
+</div>
+
+<!-- Screen 5 -->
+<div class="screen" id="s5">
+  <h2 id="wish"></h2>
+  <button onclick="alert('💖')">Finish</button>
+</div>
+
+<script>
+  let input = '';
+  const correct = '1712';
+
+  function next(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+  }
+
+  function press(num) {
+    if (input.length < 4) input += num;
+    update();
+    if (input.length === 4) {
+      if (input === correct) setTimeout(() => next(3), 300);
+      else input = '';
+      update();
+    }
+  }
+  function back() { input = input.slice(0, -1); update(); }
+  function clearAll() { input = ''; update(); }
+  function update() {
+    document.getElementById('code').innerText = input.padEnd(4, '_');
+  }
+
+  // NO button逃
+  const no = document.getElementById('noBtn');
+  no.addEventListener('mouseover', () => {
+    no.style.top = Math.random() * 200 + 'px';
+    no.style.left = Math.random() * 200 + 'px';
+  });
+
+  // candles
+  const candleBox = document.getElementById('candles');
+  let out = 0;
+  for (let i = 0; i < 4; i++) {
+    const f = document.createElement('div');
+    f.className = 'flame';
+    f.onclick = () => {
+      if (!f.classList.contains('off')) {
+        f.classList.add('off');
+        out++;
+        if (out === 4) showWish();
+      }
+    };
+    candleBox.appendChild(f);
+  }
+
+  function showWish() {
+    next(5);
+    const text = 'Happy Birthday 🎉 ขอให้เป็นปีที่เต็มไปด้วยรอยยิ้ม ความสุข และความรักนะ 💖';
+    let i = 0;
+    const el = document.getElementById('wish');
+    el.innerText = '';
+    const typing = setInterval(() => {
+      el.innerText += text[i];
+      i++;
+      if (i >= text.length) clearInterval(typing);
+    }, 80);
+  }
+</script>
+
+</body>
+</html>
